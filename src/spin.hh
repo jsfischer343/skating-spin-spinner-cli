@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 #include <utility>
+#include <iostream>
 #include "spinsegment.hh"
 
 class Spin
@@ -42,6 +43,8 @@ class Spin
 
         std::string toCode() const;
         std::string prettyPrint() const;
+        static Spin toSpinFromCode(std::string spinString);
+        static char identifySpinType(Spin& testSpin); //Note: unable to identify 2ft based on object structure since 2ft is a special case that is predefined.
 };
 
 #endif

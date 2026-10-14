@@ -691,8 +691,7 @@ bool SpinSpinner::addChangeOfDirection()
 }
 int SpinSpinner::pickRandomBulletType()
 {
-    //0: difficult variation, 1: spin feature, 2: position feature, 4: change of direction
-    int select = -1;
+    //0: difficult variation, 1: spin feature, 2: position feature, 3: change of direction
     std::vector<int> selectFromVector;
     std::vector<double> selectVectorWeights;
     if(currentSpin.isChangeFoot)

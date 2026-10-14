@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <string>
 #include <vector>
+#include <iostream>
 #include "easyrandom.hh"
 
 //Position feature probabilities
@@ -48,6 +49,7 @@ class SpinPosition
         std::string getPositionString(bool codeFormat) const;
         std::string getVariationString(bool codeFormat) const;
         std::string getFeatureString(bool codeFormat) const;
+        static SpinPosition toSpinPositionFromCode(std::string positionString, SpinSegment* parentSegment);
 };
 
 #endif

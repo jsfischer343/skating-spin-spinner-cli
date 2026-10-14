@@ -48,6 +48,8 @@ typedef struct AdultRuleFlags
     bool gold = false;
     bool silver = false;
     bool bronze = false;
+    AdultRuleFlags() : active(false), junior_senior(false), intermediate_novice(false), gold(false), silver(false), bronze(false) {}
+    AdultRuleFlags(bool active, bool junior_senior, bool intermediate_novice, bool gold, bool silver, bool bronze) : active(active), junior_senior(junior_senior), intermediate_novice(intermediate_novice), gold(gold), silver(silver), bronze(bronze) {}
 } AdultRuleFlags;
 
 class SpinSpinner

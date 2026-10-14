@@ -5,6 +5,7 @@
 #define DEFAULT_DIRECTION 'r'
 
 #include <vector>
+#include <iostream>
 #include "spinposition.hh"
 
 class SpinSegment
@@ -28,7 +29,7 @@ class SpinSegment
 
 
         //functions
-        SpinSegment(bool defaultDirection, char footness);
+        SpinSegment(bool direction, char footness);
 
         void swapDirection();
         void swapFootness();
@@ -44,5 +45,7 @@ class SpinSegment
 
         std::string toCode() const;
         std::string prettyPrint() const;
+        static SpinSegment toSpinSegmentFromCode(std::string segmentString);
+        static bool hasDifficultChangeOfPosition(SpinSegment& testSegment);
 };
 #endif

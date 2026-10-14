@@ -207,3 +207,169 @@ std::string Spin::prettyPrint() const
 
     return resultString;
 }
+Spin Spin::toSpinFromCode(std::string spinString)
+{
+    Spin resultSpin = Spin();
+    int index = 0;
+    //level
+    if(spinString[index]!='L')
+    {
+        std::cerr << "Invalid syntax: spin code string must start with 'L'" << std::endl;
+        throw;
+    }
+    index++;
+    if(spinString[index]!='0'&&
+        spinString[index]!='1'&&
+        spinString[index]!='2'&&
+        spinString[index]!='3')
+    {
+        std::cerr << "Invalid syntax: second index of code string must be a number 0-4" << std::endl;
+        throw;
+    }
+
+    else
+        resultSpin.level=spinString[index] - '0';
+    index++;
+    if(spinString[index]!=':')
+    {
+        std::cerr << "Invalid syntax: missing colon seperator" << std::endl;
+        throw;
+    }
+    index++;
+    //flying modifier
+    if(spinString[index]=='F')
+    {
+        resultSpin.isFlying = true;
+        index++;
+    }
+
+    //first segment
+    int segmentEnd;
+    if(spinString.substr(index,3)=="cc[")
+    {
+        segmentEnd = spinString.find("]",index+3);
+        resultSpin.spinSegments.push_back(SpinSegment::toSpinSegmentFromCode(spinString.substr(index,segmentEnd-index+1)));
+        index=segmentEnd+1;
+    }
+    else if(spinString.substr(index,2)=="c[")
+    {
+        segmentEnd = spinString.find("]",index+2);
+        resultSpin.spinSegments.push_back(SpinSegment::toSpinSegmentFromCode(spinString.substr(index,segmentEnd-index+1)));
+        index=segmentEnd+1;
+    }
+    else
+    {
+        std::cerr << "Invalid syntax: invalid spin segment syntax (see examples)" << std::endl;
+        throw;
+    }
+    //transition
+    if(spinString.substr(index,3)=="-j-")
+    {
+        resultSpin.features.changeFootByJump = true;
+        index=index+3;
+    }
+    else if(spinString[index]=='+')
+    {
+        index++;
+    }
+    //second segment
+    if(spinString.substr(index,3)=="cc[")
+    {
+        segmentEnd = spinString.find("]",index+3);
+        resultSpin.spinSegments.push_back(SpinSegment::toSpinSegmentFromCode(spinString.substr(index,segmentEnd-index+1)));
+        resultSpin.isChangeFoot = true;
+        index=segmentEnd+1;
+    }
+    else if(spinString.substr(index,2)=="c[")
+    {
+        segmentEnd = spinString.find("]",index+2);
+        resultSpin.spinSegments.push_back(SpinSegment::toSpinSegmentFromCode(spinString.substr(index,segmentEnd-index+1)));
+        resultSpin.isChangeFoot = true;
+        index=segmentEnd+1;
+
+    }
+    //identify spin type
+    resultSpin.baseType = identifySpinType(resultSpin);
+    //final modifiers
+    if(spinString.substr(index,2)=="DE")
+    {
+        resultSpin.features.difficultEntrance = true;
+        index=index+2;
+    }
+    if(spinString.substr(index,2)=="DX")
+    {
+        resultSpin.features.difficultExit = true;
+        index=index+2;
+    }
+    //adult specific features
+    if(spinString.substr(index,3)=="CBP")
+    {
+        if(resultSpin.baseType=='k')
+        {
+            resultSpin.features.allThreeBasicPositionsAnywhere = true;
+        }
+        else if(resultSpin.baseType=='2')
+        {
+            std::cerr << "Invalid logic: clean basic positions doesn't apply to 2ft spin" << std::endl;
+            throw;
+        }
+        else
+        {
+            resultSpin.features.cleanChangeFootSpin = true;
+        }
+    }
+    if(spinString.substr(index,3)=="CBP2F") //all basic positions on second foot
+    {
+        if(resultSpin.spinSegments.size()!=2&&resultSpin.baseType=='k')
+        {
+            std::cerr << "Invalid logic: check that combo spin is change foot and all basic positions are present on second foot" << std::endl;
+            throw;
+        }
+        resultSpin.spinSegments.at(1).features.allThreeBasicPositionsOnSecondFoot = true;
+    }
+    return resultSpin;
+}
+char Spin::identifySpinType(Spin& testSpin) //Note: unable to identify 2ft based on object structure alone since 2ft is a special case that is predefined. It must already be defined in the baseType (at which point this function is pointless)
+{
+    bool spinInOnePosition = false;
+    if(testSpin.spinSegments.size()==0)
+        return '\0';
+    if(testSpin.spinSegments.size()==2) //logic for change foot spins
+    {
+        if(testSpin.spinSegments.at(0).spinPositions.size()==1&&testSpin.spinSegments.at(1).spinPositions.size()==1) //change foot spin
+        {
+            spinInOnePosition = true;
+        }
+    }
+    else
+    {
+        if(testSpin.spinSegments.at(0).spinPositions.size()==1)
+        {
+            spinInOnePosition = true;
+        }
+    }
+    if(spinInOnePosition)
+    {
+        switch(testSpin.spinSegments.at(0).spinPositions.at(0).position)
+        {
+            case 'c':
+                return 'c';
+                break;
+            case 's':
+                return 's';
+                break;
+            case 'u':
+                return 'u';
+                break;
+            case 'l':
+                return 'l';
+                break;
+            default:
+                throw;
+        }
+    }
+    else //must be a combo spin
+    {
+        return 'k';
+    }
+}

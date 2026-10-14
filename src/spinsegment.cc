@@ -1,9 +1,9 @@
 #include "spinsegment.hh"
 
-SpinSegment::SpinSegment(bool defaultDirection, char footness)
+SpinSegment::SpinSegment(bool direction, char footness)
 {
     this->footness = footness;
-    if(defaultDirection)
+    if(direction)
         this->direction = 'l';
     else
         this->direction = 'r';
@@ -166,4 +166,79 @@ std::string SpinSegment::prettyPrint() const
     resultString += " ]";
 
     return resultString;
+}
+SpinSegment SpinSegment::toSpinSegmentFromCode(std::string segmentString)
+{
+    int index = 0;
+    bool direction;
+    char footness;
+    if(segmentString.substr(index,3)=="cc[")
+    {
+        direction = false;
+        index=index+3;
+    }
+    else if(segmentString.substr(index,2)=="c[")
+    {
+        direction = true;
+        index=index+2;
+    }
+    else
+    {
+        std::cerr << "Invalid syntax: invalid spin segment syntax (see examples)" << std::endl;
+        throw;
+    }
+
+    if(segmentString.substr(index,2)=="Fw")
+    {
+        footness = 'f';
+        index=index+2;
+    }
+    else if(segmentString.substr(index,2)=="Bw")
+    {
+        footness = 'b';
+        index=index+2;
+    }
+    else
+    {
+        std::cerr << "Invalid syntax: first position must be prefixed with Fw for forward-spin or Bw for back-spin." << std::endl;
+        throw;
+    }
+    SpinSegment resultSegment = SpinSegment(direction,footness);
+
+    //Positions
+    int positionEnd;
+    while(segmentString.find("+",index)!=std::string::npos)
+    {
+        positionEnd = segmentString.find("+",index);
+        resultSegment.spinPositions.push_back(SpinPosition::toSpinPositionFromCode(segmentString.substr(index,positionEnd-index),&resultSegment));
+        index=positionEnd+1;
+    }
+    //last position
+    if(segmentString.find("]",index)==std::string::npos)
+    {
+        std::cerr << "Invalid syntax: spin segment unclosed brace" << std::endl;
+    }
+    positionEnd = segmentString.find("]",index);
+    resultSegment.spinPositions.push_back(SpinPosition::toSpinPositionFromCode(segmentString.substr(index,positionEnd-index),&resultSegment));
+
+    //Difficult change of position feature
+    resultSegment.features.difficultChangeOfPosition = hasDifficultChangeOfPosition(resultSegment);
+
+    return resultSegment;
+}
+bool SpinSegment::hasDifficultChangeOfPosition(SpinSegment& testSegment)
+{
+    for(size_t i=1;i<testSegment.spinPositions.size();i++)
+    {
+        char previousPosition = testSegment.spinPositions.at(i-1).position;
+        char currentPosition = testSegment.spinPositions.at(i).position;
+        if(previousPosition=='s'||previousPosition=='u'||previousPosition=='l')
+        {
+            if(currentPosition=='c')
+            {
+                return true;
+            }
+        }
+    }
+    return false;
 }

@@ -131,7 +131,7 @@ char SpinPosition::pickRandomFeature(bool isRev5) const
     std::set_difference(validFeatures.begin(),validFeatures.end(),usedFeatures.begin(),usedFeatures.end(),std::back_inserter(unusedFeatures));
 
     std::vector<double> selectionWeights;
-    for(int i=0;i<unusedFeatures.size();i++)
+    for(size_t i=0;i<unusedFeatures.size();i++)
     {
         if(unusedFeatures.at(i)=='b')
             selectionWeights.push_back(POS_FEATURE_BLADE_PROB);
@@ -316,4 +316,134 @@ std::string SpinPosition::getFeatureString(bool codeFormat) const
         }
     }
     return featureString;
+}
+SpinPosition SpinPosition::toSpinPositionFromCode(std::string positionString, SpinSegment* parentSegment)
+{
+    size_t index = 0;
+    char spinType;
+    switch(positionString[index])
+    {
+        case 'C':
+            spinType = 'c';
+            break;
+        case 'S':
+            spinType = 's';
+            break;
+        case 'U':
+            spinType = 'u';
+            break;
+        case 'L':
+            spinType = 'l';
+            break;
+        default:
+            std::cerr << "Invalid Syntax: invalid position type" << std::endl;
+            throw;
+    }
+    SpinPosition resultPosition = SpinPosition(parentSegment, spinType);
+    index++;
+    while(index<positionString.size())
+    {
+        if(positionString.substr(index,2)=="Up")
+        {
+            resultPosition.variations.push_back('u');
+            index=index+2;
+        }
+        else if(positionString.substr(index,2)=="Si")
+        {
+            resultPosition.variations.push_back('s');
+            index=index+2;
+        }
+        else if(positionString.substr(index,2)=="St")
+        {
+            resultPosition.variations.push_back('t');
+            index=index+2;
+        }
+        else if(positionString.substr(index,2)=="Fr")
+        {
+            resultPosition.variations.push_back('f');
+            index=index+2;
+        }
+        else if(positionString.substr(index,2)=="Be")
+        {
+            resultPosition.variations.push_back('b');
+            index=index+2;
+        }
+        else if(positionString.substr(index,2)=="Bi")
+        {
+            resultPosition.variations.push_back('m');
+            index=index+2;
+        }
+        else
+            break;
+    }
+    bool openPar = false;
+    if(index<positionString.size())
+    {
+        if(positionString[index]=='(')
+        {
+            index++;
+            openPar = true;
+        }
+        else
+        {
+            std::cerr << "Invalid Syntax: position segment has invalid syntax (see examples)" << std::endl;
+            throw;
+        }
+    }
+    bool closedPar = false;
+    while(index<positionString.size()&&openPar)
+    {
+        if(positionString.substr(index,2)=="Bl")
+        {
+            resultPosition.features.push_back('b');
+            index=index+2;
+        }
+        else if(positionString.substr(index,2)=="Co")
+        {
+            resultPosition.features.push_back('c');
+            index=index+2;
+        }
+        else if(positionString.substr(index,2)=="Ju")
+        {
+            resultPosition.features.push_back('j');
+            index=index+2;
+        }
+        else if(positionString.substr(index,1)=="8")
+        {
+            resultPosition.features.push_back('8');
+            index=index+1;
+        }
+        else if(positionString.substr(index,2)=="Sp")
+        {
+            resultPosition.features.push_back('s');
+            index=index+2;
+        }
+        else if(positionString.substr(index,2)=="Wi")
+        {
+            resultPosition.features.push_back('w');
+            index=index+2;
+        }
+        else if(positionString.substr(index,1)=="5")
+        {
+            resultPosition.features.push_back('5');
+            index=index+1;
+        }
+        else if(positionString.substr(index,1)==")")
+        {
+            closedPar = true;
+            index=index+1;
+        }
+        else
+        {
+            std::cerr << "Invalid Syntax: position segment has invalid syntax (see examples)" << std::endl;
+            throw;
+        }
+    }
+    if(openPar==closedPar) //logical NXOR for bool
+        return resultPosition;
+    else
+    {
+        std::cerr << "Invalid Syntax: parentheses are not matching" << std::endl;
+        throw;
+    }
 }
