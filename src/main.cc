@@ -112,15 +112,14 @@ void validateInput(ap::argmap& args)
 AdultRuleFlags setupAdultRuleFlags(ap::argmap& args)
 {
     AdultRuleFlags adultRuleFlags = AdultRuleFlags();
-    adultRuleFlags.junior_senior = std::stoi(args["--adult-junior-senior"]);
     adultRuleFlags.intermediate_novice = std::stoi(args["--adult-intermediate-novice"]);
     adultRuleFlags.gold = std::stoi(args["--adult-gold"]);
     adultRuleFlags.silver = std::stoi(args["--adult-silver"]);
     adultRuleFlags.bronze = std::stoi(args["--adult-bronze"]);
-    if((std::stoi(args["--adult-junior-senior"])+
-        std::stoi(args["--adult-intermediate-novice"])+
-        std::stoi(args["--adult-gold"])+std::stoi(args["--adult-silver"])+
-        std::stoi(args["--adult-bronze"]))>0)
+    if(adultRuleFlags.intermediate_novice+
+        adultRuleFlags.gold+
+        adultRuleFlags.silver+
+        adultRuleFlags.bronze>0)
         adultRuleFlags.active = true;
     return adultRuleFlags;
 }
@@ -133,7 +132,7 @@ int main(int argc, char* argv[]) {
     p.add("-r", "--reverse",                    "Sets default direction to clockwise instead of counter-clockwise",                             ap::mode::BOOLEAN);
     p.add("-c", "--code",                       "Prints spin as code rather than human readable",                                               ap::mode::BOOLEAN);
     p.add("-b", "--normalize",                  "Reduces strange and awkward transitions, variations, and features",                            ap::mode::BOOLEAN);
-    p.add("",   "--adult-junior-senior",        "Modifies the spin logic so spin are in accordance with the adult junior-senior rules.",        ap::mode::BOOLEAN);
+    p.add("",   "--adult-junior-senior",        "Does nothing. Adult junior-senior now uses the standard ruleset (as of 2026-27 rules)",        ap::mode::BOOLEAN);
     p.add("",   "--adult-intermediate-novice",  "Modifies the spin logic so spin are in accordance with the adult intermediate-novice rules.",  ap::mode::BOOLEAN);
     p.add("",   "--adult-gold",                 "Modifies the spin logic so spin are in accordance with the adult gold rules.",                 ap::mode::BOOLEAN);
     p.add("",   "--adult-silver",               "Modifies the spin logic so spin are in accordance with the adult silver rules.",               ap::mode::BOOLEAN);

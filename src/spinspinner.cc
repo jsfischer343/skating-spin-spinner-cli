@@ -305,7 +305,7 @@ void SpinSpinner::generateComboPositions()
             {
                 //after each position, randomly decide if a change foot will take place early
                 if(easyRandom::weightedTruth(0.4)||currentSpin.spinSegments.at(0).spinPositions.size()==3|| //if already at three positions on first segement then must switch to next spin segement (i.e. change feet)
-                    ((adultRuleFlags.junior_senior||adultRuleFlags.intermediate_novice)&&easyRandom::weightedTruth(0.4))) //OR  adult specific: increase chance of swapping feet for adult junior-senior and adult intermediate-novice due to additional feature available
+                    ((adultRuleFlags.intermediate_novice)&&easyRandom::weightedTruth(0.4))) //OR  adult specific: increase chance of swapping feet for adult intermediate-novice due to additional feature available
                 {
                     swappedFeet = true;
                     generateComboPositions_addPosition(swappedFeet);

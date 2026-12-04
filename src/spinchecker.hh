@@ -99,7 +99,7 @@ class SpinChecker {
             increaseSpeedUsed,
             increaseSpeedCrossFootNote,
             //Eight revs
-            eightRevsTooEasySit,
+            eightRevsTooEasy,
             eightRevsUsed,
             //Blade feature
             bladeTooEasy,

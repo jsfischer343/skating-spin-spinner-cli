@@ -362,7 +362,7 @@ void SpinChecker::checkLevels()
             if(currentPosition->hasFeature('8'))
             {
                 if((currentPosition->position=='u'||currentPosition->position=='s') && !currentPosition->hasAnyVariation())
-                    returnInfo->reasons.insert(eightRevsTooEasySit);
+                    returnInfo->reasons.insert(eightRevsTooEasy);
                 else
                 {
                     if(tempSpinInfo.revsFeature)

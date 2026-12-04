@@ -43,13 +43,13 @@
 typedef struct AdultRuleFlags
 {
     bool active = false; //should be set true if any of the below are true
-    bool junior_senior = false;
+    //bool junior_senior = false; //No junior_senior flag because Adult Junior-Senior has been changed to use the standard rule set
     bool intermediate_novice = false;
     bool gold = false;
     bool silver = false;
     bool bronze = false;
-    AdultRuleFlags() : active(false), junior_senior(false), intermediate_novice(false), gold(false), silver(false), bronze(false) {}
-    AdultRuleFlags(bool active, bool junior_senior, bool intermediate_novice, bool gold, bool silver, bool bronze) : active(active), junior_senior(junior_senior), intermediate_novice(intermediate_novice), gold(gold), silver(silver), bronze(bronze) {}
+    AdultRuleFlags() : active(false), intermediate_novice(false), gold(false), silver(false), bronze(false) {}
+    AdultRuleFlags(bool active, bool intermediate_novice, bool gold, bool silver, bool bronze) : active(active), intermediate_novice(intermediate_novice), gold(gold), silver(silver), bronze(bronze) {}
 } AdultRuleFlags;
 
 class SpinSpinner
