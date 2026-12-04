@@ -63,6 +63,9 @@ class SpinChecker {
             "No change of direction feature on layback for Adult Bronze-Gold.",
             "In Adult Bronze change of direction feature only counts on CUpSp",
             "Three clean basic positions anywhere doesn't count for a level for Adult Gold and up.",
+            "Five revolutions feature doesn't count on basic upright position.",
+            "Five revolutions feature already used in spin.",
+            "Five revolutions feature only for Adult Gold and below",
             "Max spin level for Adult Gold is 3",
             "Max spin level for Adult Silver is 2",
             "Max spin level for Adult Bronze is 1"
@@ -115,6 +118,9 @@ class SpinChecker {
             noChangeDirectionAdultGoldBronze,
             changeDirectionMustBeCUpSpAdultBronze,
             threeCleanOnlyGoldBelow,
+            fiveRevsTooEasy,
+            fiveRevsUsed,
+            fiveRevsOnlyForAdult,
             adultGoldLevelMax,
             adultSilverLevelMax,
             adultBronzeLevelMax

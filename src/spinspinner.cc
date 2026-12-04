@@ -315,13 +315,10 @@ void SpinSpinner::generateComboPositions()
                     if(currentSpin.spinSegments.at(1).spinPositions.size()==3) //must end if second foot has three positions
                     {
                         //Adult Only Feature (which only works if there is 3 positions on second foot)
-                        if(adultRuleFlags.active && !(adultRuleFlags.silver||adultRuleFlags.bronze))
+                        if(adultRuleFlags.active && !(adultRuleFlags.silver||adultRuleFlags.bronze)) //No probability contingency added to this feature because the current chance a change foot spin and for all three basic positions being generated is low
                         {
-                            if(easyRandom::weightedTruth(ADULT_CLEAN_COMBO))
-                            {
                                 currentSpin.level++;
                                 currentSpin.spinSegments.at(1).features.allThreeBasicPositionsOnSecondFoot = true;
-                            }
                         }
                         break;
                     }
@@ -646,7 +643,7 @@ bool SpinSpinner::addPositionFeature()
         return false;
     char randomFeature;
     if(adultRuleFlags.gold || adultRuleFlags.silver || adultRuleFlags.bronze) //tell pickRandomFeature to switch to 5 rev instead of 8
-        randomFeature = randomPosition->pickRandomFeature(true);
+        randomFeature = randomPosition->pickRandomFeature(true); //see above comment for clarification on passed argument
     else
         randomFeature = randomPosition->pickRandomFeature(false);
 
@@ -887,6 +884,8 @@ bool SpinSpinner::checkFeatureValidityAdult(SpinPosition* spinPosition, char fea
             if(featureInQuestion=='s') //speed on base upright not counted as level
                 return false;
             if(featureInQuestion=='8') //8rev on base upright not counted as level
+                return false;
+            if(featureInQuestion=='5') //5rev on base upright not counted as level
                 return false;
             if(featureInQuestion=='b') //blade on base upright not counted as level
                 return false;
