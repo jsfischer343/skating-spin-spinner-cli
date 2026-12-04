@@ -665,9 +665,11 @@ bool SpinSpinner::addChangeOfDirection()
         return false;
     SpinPosition* lastPositionOnFirstSegment = &currentSpin.spinSegments.at(0).spinPositions.at(currentSpin.spinSegments.at(0).spinPositions.size()-1);
     SpinPosition* firstPositionOnSecondSegment = &currentSpin.spinSegments.at(1).spinPositions.at(0);
-    if(adultRuleFlags.gold || adultRuleFlags.silver || adultRuleFlags.bronze) //adult note: doesn't need DV for change of direction to count
+    if(adultRuleFlags.bronze && currentSpin.baseType!='u') //only CUpSp can have change direction feature as of (2026-27 rules)
+        return false;
+    else if(adultRuleFlags.gold || adultRuleFlags.silver) //adult doesn't need DV on upright position for change of direction to count
     {
-        if(lastPositionOnFirstSegment->position=='l'||firstPositionOnSecondSegment->position=='l') //change of direction doesn't count for laybacks in adult rules for some reason? (possibily a typo or was overlooked when rule written)
+        if(lastPositionOnFirstSegment->position=='l'||firstPositionOnSecondSegment->position=='l') //change of direction doesn't count on laybacks in adult gold down
             return false;
     }
     //check for difficult variation included in upright spin (needed for change of direction feature to count)

@@ -122,9 +122,11 @@ void SpinChecker::checkLevels()
         {
             SpinPosition* lastPositionOnFirstSegment = &testSpin.spinSegments.at(0).spinPositions.at(testSpin.spinSegments.at(0).spinPositions.size()-1);
             SpinPosition* firstPositionOnSecondSegment = &testSpin.spinSegments.at(1).spinPositions.at(0);
-            if(adultRuleFlags.gold || adultRuleFlags.silver || adultRuleFlags.bronze) //adult note: doesn't need DV for change of direction to count
+            if(adultRuleFlags.bronze && testSpin.baseType!='u') //only CUpSp can have change direction feature as of (2026-27 rules)
+                returnInfo->reasons.insert(changeDirectionMustBeCUpSpAdultBronze);
+            else if(adultRuleFlags.gold || adultRuleFlags.silver) //adult doesn't need DV on upright position for change of direction to count
             {
-                if(lastPositionOnFirstSegment->position=='l'||firstPositionOnSecondSegment->position=='l') //change of direction doesn't count for laybacks in adult rules for some reason? (possibily a typo or was overlooked when rule written)
+                if(lastPositionOnFirstSegment->position=='l'||firstPositionOnSecondSegment->position=='l') //change of direction doesn't count on laybacks in adult gold down
                     returnInfo->reasons.insert(noChangeDirectionAdultGoldBronze);
                 else
                 {
@@ -220,7 +222,7 @@ void SpinChecker::checkLevels()
             //1. DVs
             if(!currentPosition->variations.empty())
             {
-                if(tempSpinInfo.difficultVariations==2)
+                if(tempSpinInfo.difficultVariations==2 && adultRuleFlags.intermediate_novice == false && adultRuleFlags.gold == false)
                 {
                     returnInfo->reasons.insert(excessDV);
                     break;
@@ -250,7 +252,7 @@ void SpinChecker::checkLevels()
 
                 for(size_t k=0;k<currentPosition->variations.size();k++)
                 {
-                    if(tempSpinInfo.difficultVariations==2)
+                    if(tempSpinInfo.difficultVariations==2 && adultRuleFlags.intermediate_novice == false && adultRuleFlags.gold == false)
                     {
                         returnInfo->reasons.insert(excessDV);
                         break;
@@ -536,7 +538,7 @@ void SpinChecker::adultBronzeCombo()
     else if(tempSpinInfo.difficultEntrance);
     else if(tempSpinInfo.changeFootByJump);
     else if(tempSpinInfo.changeOfDirection);
-    else if(tempSpinInfo.difficultVariations>1);
+    else if(tempSpinInfo.difficultVariations>0);
     else if(tempSpinInfo.jumpInSpin);
     else if(tempSpinInfo.difficultChangeOfPosition);
     else if(tempSpinInfo.changeOfEdge);
