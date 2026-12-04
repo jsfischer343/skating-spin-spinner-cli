@@ -167,18 +167,44 @@ void SpinChecker::checkLevels()
                     returnInfo->reasons.insert(changeDirectionTooEasy);
             }
         }
-    }
-    //all three basic positions anywhere (adult only)
-    if(testSpin.features.allThreeBasicPositionsAnywhere)
-    {
-        if(adultRuleFlags.silver) //Also applies to adult bronze, but this is already handled due to adultBronzeCombo();
+        //all three basic positions on second foot (adult only)
+        if(adultRuleFlags.active)
         {
-            tempSpinInfo.allThreeBasicPositionsAnywhere = true;
-            incrementLevel();
+            if(testSpin.spinSegments.at(2).features.allThreeBasicPositionsOnSecondFoot)
+            {
+                if(!(adultRuleFlags.silver||adultRuleFlags.bronze))
+                {
+                    tempSpinInfo.bulletsOnSecondSide++;
+                    incrementLevel();
+                }
+            }
         }
-        else
+    }
+    //adult only
+    if(adultRuleFlags.active)
+    {
+        //clean change foot spin
+        if(testSpin.features.cleanChangeFootSpin)
         {
-            returnInfo->reasons.insert(threeCleanOnlyGoldBelow);
+            if(adultRuleFlags.bronze && testSpin.isFlying)
+                returnInfo->reasons.insert(adultBronzeNoFlyOnChangeFootAdultFeature);
+            else {
+                tempSpinInfo.cleanChangeFootSpin = true;
+                incrementLevel();
+            }
+        }
+        //all three basic positions anywhere
+        if(testSpin.features.allThreeBasicPositionsAnywhere)
+        {
+            if(adultRuleFlags.silver) //Also applies to adult bronze, but this is already handled due to adultBronzeCombo();
+            {
+                tempSpinInfo.allThreeBasicPositionsAnywhere = true;
+                incrementLevel();
+            }
+            else
+            {
+                returnInfo->reasons.insert(threeCleanOnlyGoldBelow);
+            }
         }
     }
 
@@ -421,19 +447,6 @@ void SpinChecker::checkLevels()
                         incrementLevel();
                     }
                 }
-            }
-        }
-    }
-
-    //all three basic positions on second foot (adult only)
-    if(adultRuleFlags.active)
-    {
-        if(testSpin.spinSegments.at(2).features.allThreeBasicPositionsOnSecondFoot)
-        {
-            if(!(adultRuleFlags.silver||adultRuleFlags.bronze))
-            {
-                tempSpinInfo.bulletsOnSecondSide++;
-                incrementLevel();
             }
         }
     }

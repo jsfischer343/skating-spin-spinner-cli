@@ -167,7 +167,7 @@ void SpinSpinner::generateSpinInOnePosition()
         //adult specific feature
         if(adultRuleFlags.active && targetLevel>0)
         {
-            if((currentSpin.baseType=='c'||currentSpin.baseType=='s') && easyRandom::weightedTruth(ADULT_CLEAN_CHANGEFOOT)) //(F)CCSp or (F)CSSp only
+            if((currentSpin.baseType=='c' || currentSpin.baseType=='s') && easyRandom::weightedTruth(ADULT_CLEAN_CHANGEFOOT)) //(F)CCSp or (F)CSSp only
             {
                 currentSpin.level++;
                 currentSpin.features.cleanChangeFootSpin = true;
@@ -256,20 +256,12 @@ void SpinSpinner::generateCombo()
     //adult specific features
     if(adultRuleFlags.active && targetLevel>0)
     {
-        if(adultRuleFlags.gold || adultRuleFlags.silver || adultRuleFlags.bronze)
+        if(adultRuleFlags.silver || adultRuleFlags.bronze)
         {
             if(currentSpin.hasAllPrimaryPositions() && easyRandom::weightedTruth(ADULT_CLEAN_COMBO))
             {
                 currentSpin.level++;
                 currentSpin.features.allThreeBasicPositionsAnywhere = true;
-            }
-        }
-        else if(currentSpin.isChangeFoot)
-        {
-            if(currentSpin.spinSegments.at(1).hasAllPrimaryPositions())
-            {
-                currentSpin.level++;
-                currentSpin.spinSegments.at(1).features.allThreeBasicPositionsOnSecondFoot = true;
             }
         }
     }
@@ -320,16 +312,23 @@ void SpinSpinner::generateComboPositions()
                 if(currentSpin.hasAllPrimaryPositions())
                 {
                     SpinPosition* currentPosition = &currentSpin.spinSegments.at(1).spinPositions.at(currentSpin.spinSegments.at(1).spinPositions.size()-1);
-                    if(currentSpin.spinSegments.at(1).spinPositions.size()==3) //must end if on second foot and done three positions
+                    if(currentSpin.spinSegments.at(1).spinPositions.size()==3) //must end if second foot has three positions
                     {
+                        //Adult Only Feature (which only works if there is 3 positions on second foot)
+                        if(adultRuleFlags.active && !(adultRuleFlags.silver||adultRuleFlags.bronze))
+                        {
+                            if(easyRandom::weightedTruth(ADULT_CLEAN_COMBO))
+                            {
+                                currentSpin.level++;
+                                currentSpin.spinSegments.at(1).features.allThreeBasicPositionsOnSecondFoot = true;
+                            }
+                        }
                         break;
                     }
-                    else if(currentPosition->position == 'u' || currentPosition->position == 'l') //if has all primary positions and current position is upright or layback then there isn't any more that can be added to the spin
+                    else if(currentPosition->position == 'u' || currentPosition->position == 'l') //if has all primary positions and current position is upright or layback then there isn't any more that can/(should) be added to the spin
                         break;
                     else if(easyRandom::weightedTruth(0.6)) //randomly decide to end second segement early (must have all primary positions)
-                    {
                         break;
-                    }
                 }
                 generateComboPositions_addPosition(swappedFeet); //adding to second segment
             }

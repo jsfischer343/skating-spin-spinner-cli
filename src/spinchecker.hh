@@ -58,7 +58,8 @@ class SpinChecker {
             "Windmills only apply to camel position.",
             "Windmill feature already used.",
             //Adult
-            "Only feature that counts toward level in Adult Bronze is all three basic positions.",
+            "Only feature that counts toward level in Adult Bronze combo spins is all three basic positions.",
+            "Clean change foot adult feature doesn't count on flying spins for Adult Bronze.",
             "No change of direction feature on layback for Adult Bronze-Gold.",
             "In Adult Bronze change of direction feature only counts on CUpSp",
             "Three clean basic positions anywhere doesn't count for a level for Adult Gold and up.",
@@ -110,6 +111,7 @@ class SpinChecker {
             windmillUsed,
             //Adult
             adultBronzeComboWarn,
+            adultBronzeNoFlyOnChangeFootAdultFeature,
             noChangeDirectionAdultGoldBronze,
             changeDirectionMustBeCUpSpAdultBronze,
             threeCleanOnlyGoldBelow,

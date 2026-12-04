@@ -31,8 +31,8 @@
 #define VARIATION_ON_SAME_POSITION_PROB 0.8
 
 //Adult specific probabilities (note:
-#define ADULT_CLEAN_CHANGEFOOT 0.5 //if the spin is (F)CCSp or (F)CSSp this is the chance that it will add to the level (basic position on both sides it expected to be achieved by skater)
-#define ADULT_CLEAN_COMBO 0.5 //if the spin is (F)CoSp or (F)CCoSp this is the chance that it will add a level (basic position on all three primary positions is expected of the skater)
+#define ADULT_CLEAN_CHANGEFOOT 0.6 //if the spin is (F)CCSp or (F)CSSp this is the chance that it will add to the level (basic position on both sides it expected to be achieved by skater)
+#define ADULT_CLEAN_COMBO 0.6 //applies for allThreeBasicPositions anywhere (adult silver, bronze); and allThreeBasicPositionsOnSecondFoot (adult gold up). It implies that the skater must achieve a clean basic position on all three primary positions.
 
 #include <algorithm>
 #include <string>
