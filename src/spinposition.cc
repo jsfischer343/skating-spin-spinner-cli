@@ -173,10 +173,12 @@ char SpinPosition::pickRandomVariation() const
     {
         validVariations = {'s','b','m'};
     }
+    /* deprecated:
     else if(position=='i')
     {
         validVariations = {'u','f','b','s'};
     }
+    */
     else
         throw;
     return easyRandom::pickFromVector(validVariations);

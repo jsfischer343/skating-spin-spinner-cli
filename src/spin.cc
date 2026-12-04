@@ -221,7 +221,8 @@ Spin Spin::toSpinFromCode(std::string spinString)
     if(spinString[index]!='0'&&
         spinString[index]!='1'&&
         spinString[index]!='2'&&
-        spinString[index]!='3')
+        spinString[index]!='3'&&
+        spinString[index]!='4')
     {
         std::cerr << "Invalid syntax: second index of code string must be a number 0-4" << std::endl;
         throw;

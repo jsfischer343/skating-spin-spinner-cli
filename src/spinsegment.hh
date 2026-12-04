@@ -4,8 +4,8 @@
 
 #define DEFAULT_DIRECTION 'r'
 
-#include <vector>
 #include <iostream>
+#include <vector>
 #include "spinposition.hh"
 
 class SpinSegment

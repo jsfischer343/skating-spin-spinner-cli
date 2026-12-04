@@ -2,10 +2,9 @@
 #ifndef SPIN_HH_
 #define SPIN_HH_
 
+#include <iostream>
 #include <string>
 #include <vector>
-#include <utility>
-#include <iostream>
 #include "spinsegment.hh"
 
 class Spin
@@ -36,7 +35,7 @@ class Spin
         //functions
         bool hasAllPrimaryPositions() const; //for use when validating combo spins
         int getTotalPositions() const;
-        bool variationUsed(char positionChar, char variationChar) const; //the same variation can't be used on the same position type (i.e. camel side twice, sit front twice, ...)
+        bool variationUsed(char positionChar, char variationChar) const; //Sees if a given variation is already used. Useful because the same variation can't be used on the same position type (i.e. camel side twice, sit front twice, ...)
         bool featureUsed(char featureChar) const;
         bool hasTwoVariations() const;
         bool hasDifficultChangeOfPosition() const;

@@ -2,10 +2,10 @@
 #ifndef SPINPOSITION_HH_
 #define SPINPOSITION_HH_
 
-#include <algorithm>
+#include <iostream>
 #include <string>
 #include <vector>
-#include <iostream>
+#include <algorithm>
 #include "easyrandom.hh"
 
 //Position feature probabilities
