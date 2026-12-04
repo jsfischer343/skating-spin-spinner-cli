@@ -506,7 +506,7 @@ bool SpinSpinner::addLevel()
         currentSpin.features.allThreeBasicPositionsAnywhere = true;
     else
     {
-        if(currentSpin.level==3 && missingBulletForLevel4() && adultRuleFlags.intermediate_novice==false) //if missing the required bullets for level 4 and the next level is 4 then add from the required level 4 bullets (note: adult levels intermediate-novice doesn't need a required bullet to get level 4)
+        if(currentSpin.level==3 && missingBulletForLevel4()) //if next level will be a level 4 and spin is missing a bullet from the required level 4 bullets add only one of those bullets
         {
             addARequiredBulletForLevel4();
         }
