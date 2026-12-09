@@ -38,6 +38,23 @@ namespace ap {
             return args[argstr];
         }
 
+        void debugPrint() {
+            for(const auto& it : args)
+            {
+                fprintf(stdout,"Key: %s, Value: %s\n",it.first.c_str(),it.second.c_str());
+            }
+        }
+
+        size_t activeArgs() {
+            size_t activeArgs = 0;
+            for(const auto& it : args)
+            {
+                if(it.second.compare("0")!=0 && it.second.compare("")!=0)
+                    activeArgs++;
+            }
+            return activeArgs;
+        }
+
         bool parsed_successfully() const noexcept {
             return success;
         }

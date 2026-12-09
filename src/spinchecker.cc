@@ -407,9 +407,9 @@ void SpinChecker::checkLevels()
                 }
             }
             //10. (adult gold & down) 5 revs without change of position or variation
-            if(adultRuleFlags.active && !adultRuleFlags.intermediate_novice)
+            if(currentPosition->hasFeature('5'))
             {
-                if(currentPosition->hasFeature('5'))
+                if(adultRuleFlags.active && !adultRuleFlags.intermediate_novice)
                 {
                     if((currentPosition->position=='u') && !currentPosition->hasAnyVariation())
                         returnInfo->reasons.insert(fiveRevsTooEasy);
@@ -428,9 +428,9 @@ void SpinChecker::checkLevels()
                         }
                     }
                 }
+                else
+                    returnInfo->reasons.insert(fiveRevsOnlyForAdult);
             }
-            else
-                returnInfo->reasons.insert(fiveRevsOnlyForAdult);
 
             //11. Difficult blade feature
             if(currentPosition->hasFeature('b'))

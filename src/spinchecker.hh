@@ -1,6 +1,6 @@
 #pragma once
-#ifndef RANDOM_HH_
-#define RANDOM_HH_
+#ifndef SPINCHECKER_HH_
+#define SPINCHECKER_HH_
 
 #include <set>
 #include "spinspinner.hh"

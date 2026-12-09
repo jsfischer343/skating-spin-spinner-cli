@@ -19,18 +19,25 @@
 #include <stdexcept>
 #include <string>
 
-#include "argparser.hh"
+#include "spinchecker.hh"
 #include "easyrandom.hh"
+#include "argparser.hh"
 #include "spinspinner.hh"
 
-void validateInput(ap::argmap& args)
+void validateInput(ap::argmap& argmap)
 {
+    if(argmap["--input"] != "" && argmap.activeArgs()>2)
+    {
+        std::cerr << "Input argument can't be used alongside any other arguments." << std::endl;
+        exit(1);
+    }
+
     //adult rules: user can specific only one of the below
-    if(std::stoi(args["--adult-junior-senior"])+
-        std::stoi(args["--adult-intermediate-novice"])+
-        std::stoi(args["--adult-gold"])+
-        std::stoi(args["--adult-silver"])+
-        std::stoi(args["--adult-bronze"]) > 1)
+    if(std::stoi(argmap["--adult-junior-senior"])+
+        std::stoi(argmap["--adult-intermediate-novice"])+
+        std::stoi(argmap["--adult-gold"])+
+        std::stoi(argmap["--adult-silver"])+
+        std::stoi(argmap["--adult-bronze"]) > 1)
     {
         std::cout << "Can only use one set of adult rules. Use -h flag for more information.\n";
         exit(1);
@@ -38,20 +45,20 @@ void validateInput(ap::argmap& args)
     //spin type
     bool spinTypeValid = false;
     std::vector<std::string> validSpinTypes;
-    if(std::stoi(args["--adult-bronze"]))
+    if(std::stoi(argmap["--adult-bronze"]))
         validSpinTypes = {"any","camel","sit","upright","layback","combo","2ft"};
     else
         validSpinTypes = {"any","camel","sit","upright","layback","combo"};
-    if(args["--type"].empty())
+    if(argmap["--type"].empty())
     {
-        args["--type"] = "any";
+        argmap["--type"] = "any";
         spinTypeValid = true;
     }
     else
     {
         for(size_t i=0;i<validSpinTypes.size();i++)
         {
-            if(args["--type"]==validSpinTypes.at(i))
+            if(argmap["--type"]==validSpinTypes.at(i))
                 spinTypeValid = true;
         }
     }
@@ -59,26 +66,26 @@ void validateInput(ap::argmap& args)
     //level
     bool levelValid = false;
     std::vector<std::string> validLevels;
-    if(args["--type"] == "2ft")
+    if(argmap["--type"] == "2ft")
         validLevels = {"0"};
-    else if(std::stoi(args["--adult-gold"]))
+    else if(std::stoi(argmap["--adult-gold"]))
         validLevels = {"0","1","2","3"};
-    else if(std::stoi(args["--adult-silver"]))
+    else if(std::stoi(argmap["--adult-silver"]))
         validLevels = {"0","1","2"};
-    else if(std::stoi(args["--adult-bronze"]))
+    else if(std::stoi(argmap["--adult-bronze"]))
         validLevels = {"0","1"};
     else
         validLevels = {"0","1","2","3","4"};
-    if(args["--level"].empty() || args["--level"]=="any")
+    if(argmap["--level"].empty() || argmap["--level"]=="any")
     {
-        args["--level"] = easyRandom::pickFromVector(validLevels);
+        argmap["--level"] = easyRandom::pickFromVector(validLevels);
         levelValid = true;
     }
     else
     {
         for(size_t i=0;i<validLevels.size();i++)
         {
-            if(args["--level"]==validLevels.at(i))
+            if(argmap["--level"]==validLevels.at(i))
                 levelValid = true;
         }
     }
@@ -87,14 +94,14 @@ void validateInput(ap::argmap& args)
     bool numberValid = false;
     try
     {
-        if(args["--number"].empty())
+        if(argmap["--number"].empty())
         {
-            args["--number"] = "1";
+            argmap["--number"] = "1";
             numberValid = true;
         }
         else
         {
-           int tempCheck = std::stoi(args["--number"]);
+           int tempCheck = std::stoi(argmap["--number"]);
            if(tempCheck>0 && tempCheck<=1000)
                numberValid = true;
         }
@@ -126,6 +133,7 @@ AdultRuleFlags setupAdultRuleFlags(ap::argmap& args)
 int main(int argc, char* argv[]) {
 
     ap::parser p(argc, argv);
+    p.add("-i",   "--input",                    "Input a spin code to be checked against spin rules",   ap::mode::OPTIONAL);
     p.add("-l", "--level",                      "Spin level (numeric 0-4)");
     p.add("-t", "--type",                       "Type of spin (any, camel, sit, upright, layback, combo (adult bronze only: 2ft))");
     p.add("-n", "--number",                     "Number spins spun (between 1-1000)");
@@ -138,43 +146,59 @@ int main(int argc, char* argv[]) {
     p.add("",   "--adult-silver",               "Modifies the spin logic so spin are in accordance with the adult silver rules.",               ap::mode::BOOLEAN);
     p.add("",   "--adult-bronze",               "Modifies the spin logic so spin are in accordance with the adult bronze rules.",               ap::mode::BOOLEAN);
 
-    ap::argmap args = p.parse();
+    ap::argmap argmap = p.parse();
 
-    if (!args.parsed_successfully()) {
+    if (!argmap.parsed_successfully()) {
         std::cout << "Invalid arguments. Use -h flag for more information.\n";
         return 1;
     }
 
-    validateInput(args);
+    validateInput(argmap);
 
-    SpinSpinner spinSpinnerObj = SpinSpinner(std::stoi(args["--reverse"]),std::stoi(args["--normalize"]),setupAdultRuleFlags(args));
-    int spinLevel = std::stoi(args["--level"]); //if empty it will be set to 0 by validateInput()
-    std::string spinType = args["--type"];
-    int numberOfSpins = std::stoi(args["--number"]);
-    for(int i=0;i<numberOfSpins;i++)
+    if(argmap["--input"] != "")
     {
-        if(spinType=="any")
+        SpinChecker spinChecker = SpinChecker();
+        Spin spinToCheck = Spin::toSpinFromCode(argmap["--input"]);
+        AdultRuleFlags adultRuleFlags = AdultRuleFlags();
+        spinChecker.checkSpin(spinToCheck, adultRuleFlags);
+        std::cout << "Verified Level: " << spinChecker.returnInfo->verifiedLevel << "\n";
+        for(const auto& it : spinChecker.returnInfo->reasons)
         {
-            spinSpinnerObj.spin(spinLevel);
+            std::cout << it << "\n";
         }
-        else if(spinType=="combo")
+        std::cout << std::endl;
+    }
+    else //SpinSpinner
+    {
+        SpinSpinner spinSpinnerObj = SpinSpinner(std::stoi(argmap["--reverse"]),std::stoi(argmap["--normalize"]),setupAdultRuleFlags(argmap));
+        int spinLevel = std::stoi(argmap["--level"]); //if empty it will be set to 0 by validateInput()
+        std::string spinType = argmap["--type"];
+        int numberOfSpins = std::stoi(argmap["--number"]);
+        for(int i=0;i<numberOfSpins;i++)
         {
-            spinSpinnerObj.spin('k', spinLevel);
+            if(spinType=="any")
+            {
+                spinSpinnerObj.spin(spinLevel);
+            }
+            else if(spinType=="combo")
+            {
+                spinSpinnerObj.spin('k', spinLevel);
+            }
+            else
+            {
+                spinSpinnerObj.spin(spinType.c_str()[0], spinLevel);
+            }
+        }
+        if(std::stoi(argmap["--code"]))
+        {
+            std::cout << spinSpinnerObj.spinHistoryToCode() << std::endl;
         }
         else
         {
-            spinSpinnerObj.spin(spinType.c_str()[0], spinLevel);
+            std::cout << spinSpinnerObj.spinHistoryPrettyPrint() << std::endl;
         }
+        spinSpinnerObj.spinHistory.clear();
     }
-    if(std::stoi(args["--code"]))
-    {
-        std::cout << spinSpinnerObj.spinHistoryToCode() << std::endl;
-    }
-    else
-    {
-        std::cout << spinSpinnerObj.spinHistoryPrettyPrint() << std::endl;
-    }
-    spinSpinnerObj.spinHistory.clear();
 
     return 0;
 }
