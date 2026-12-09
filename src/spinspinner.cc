@@ -480,6 +480,12 @@ void SpinSpinner::setRandomBaseQualities()
         flyingFootSpinProb = COMBO_FLYINGSPIN_PROB;
     }
 
+    if(adultRuleFlags.gold || adultRuleFlags.silver || adultRuleFlags.bronze)
+    {
+        changeFootSpinProb *= ADULT_CHANGEFOOTSPIN;
+        flyingFootSpinProb *= ADULT_FLYINGSPIN;
+    }
+
     if(easyRandom::weightedTruth(changeFootSpinProb))
         currentSpin.isChangeFoot = true;
     else

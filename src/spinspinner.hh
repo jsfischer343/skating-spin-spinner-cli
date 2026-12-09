@@ -34,6 +34,10 @@
 #define ADULT_CLEAN_CHANGEFOOT 0.6 //if the spin is (F)CCSp or (F)CSSp this is the chance that it will add to the level (basic position on both sides it expected to be achieved by skater)
 #define ADULT_CLEAN_COMBO 0.6 //applies just for allThreeBasicPositions anywhere (adult silver, bronze). It implies that the skater must achieve a clean basic position on all three primary positions.
 
+//Adult Gold and below
+#define ADULT_CHANGEFOOTSPIN 0.5 //multiplied alongside standard changefoot probabilities (above)
+#define ADULT_FLYINGSPIN 0.25 //multiplied alongside standard flying probabilities (above)
+
 #include <algorithm>
 #include <string>
 #include <vector>
