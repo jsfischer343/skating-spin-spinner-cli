@@ -215,7 +215,7 @@ Spin Spin::toSpinFromCode(std::string spinString)
     if(spinString[index]!='L')
     {
         std::cerr << "Invalid syntax: spin code string must start with 'L'" << std::endl;
-        throw;
+        exit(1);
     }
     index++;
     if(spinString[index]!='0'&&
@@ -225,7 +225,7 @@ Spin Spin::toSpinFromCode(std::string spinString)
         spinString[index]!='4')
     {
         std::cerr << "Invalid syntax: second index of code string must be a number 0-4" << std::endl;
-        throw;
+        exit(1);
     }
 
     else
@@ -234,7 +234,7 @@ Spin Spin::toSpinFromCode(std::string spinString)
     if(spinString[index]!=':')
     {
         std::cerr << "Invalid syntax: missing colon seperator" << std::endl;
-        throw;
+        exit(1);
     }
     index++;
     //flying modifier
@@ -261,7 +261,7 @@ Spin Spin::toSpinFromCode(std::string spinString)
     else
     {
         std::cerr << "Invalid syntax: invalid spin segment syntax (see examples)" << std::endl;
-        throw;
+        exit(1);
     }
     //transition
     if(spinString.substr(index,3)=="-j-")
@@ -280,6 +280,8 @@ Spin Spin::toSpinFromCode(std::string spinString)
         resultSpin.spinSegments.push_back(SpinSegment::toSpinSegmentFromCode(spinString.substr(index,segmentEnd-index+1)));
         resultSpin.isChangeFoot = true;
         index=segmentEnd+1;
+        if(resultSpin.spinSegments.at(0).direction!='r')
+            resultSpin.changeDirectionFlag = true;
     }
     else if(spinString.substr(index,2)=="c[")
     {
@@ -287,7 +289,8 @@ Spin Spin::toSpinFromCode(std::string spinString)
         resultSpin.spinSegments.push_back(SpinSegment::toSpinSegmentFromCode(spinString.substr(index,segmentEnd-index+1)));
         resultSpin.isChangeFoot = true;
         index=segmentEnd+1;
-
+        if(resultSpin.spinSegments.at(0).direction!='l')
+            resultSpin.changeDirectionFlag = true;
     }
     //identify spin type
     resultSpin.baseType = identifySpinType(resultSpin);
@@ -312,7 +315,7 @@ Spin Spin::toSpinFromCode(std::string spinString)
         else if(resultSpin.baseType=='2')
         {
             std::cerr << "Invalid logic: clean basic positions doesn't apply to 2ft spin" << std::endl;
-            throw;
+            exit(1);
         }
         else
         {
@@ -324,7 +327,7 @@ Spin Spin::toSpinFromCode(std::string spinString)
         if(resultSpin.spinSegments.size()!=2&&resultSpin.baseType=='k')
         {
             std::cerr << "Invalid logic: check that combo spin is change foot and all basic positions are present on second foot" << std::endl;
-            throw;
+            exit(1);
         }
         resultSpin.spinSegments.at(1).features.allThreeBasicPositionsOnSecondFoot = true;
     }

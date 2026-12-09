@@ -45,7 +45,7 @@ namespace ap {
             }
         }
 
-        size_t activeArgs() {
+        size_t activeArgCount() {
             size_t activeArgs = 0;
             for(const auto& it : args)
             {

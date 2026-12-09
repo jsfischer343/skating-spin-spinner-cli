@@ -187,7 +187,7 @@ void SpinSpinner::generateSpinInOnePosition()
     for(int i=0;i<targetLevel-currentSpin.features.cleanChangeFootSpin;i++)
     {
         if(!addLevel())
-            throw;
+            exit(1);
     }
 
     //record spin
@@ -280,7 +280,7 @@ void SpinSpinner::generateCombo()
     for(int i=0;i<targetLevel-levelOffset;i++) //difficult change of position counts as a level, so addLevel is called one less time
     {
         if(!addLevel())
-            throw;
+            exit(1);
     }
 
     spinHistory.push_back(currentSpin);
@@ -549,7 +549,7 @@ bool SpinSpinner::addLevel()
                         continue;
                 }
                 else
-                    throw; //implies that randomSelect is outside of possible spin additions (this would be a bug)
+                    throw; //implies that randomSelect picked a number outside of possible spin additions (this would be a bug)
                 count++;
             }
         }

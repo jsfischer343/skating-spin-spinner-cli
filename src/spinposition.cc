@@ -173,12 +173,6 @@ char SpinPosition::pickRandomVariation() const
     {
         validVariations = {'s','b','m'};
     }
-    /* deprecated:
-    else if(position=='i')
-    {
-        validVariations = {'u','f','b','s'};
-    }
-    */
     else
         throw;
     return easyRandom::pickFromVector(validVariations);
@@ -339,7 +333,7 @@ SpinPosition SpinPosition::toSpinPositionFromCode(std::string positionString, Sp
             break;
         default:
             std::cerr << "Invalid Syntax: invalid position type" << std::endl;
-            throw;
+            exit(1);
     }
     SpinPosition resultPosition = SpinPosition(parentSegment, spinType);
     index++;
@@ -389,7 +383,7 @@ SpinPosition SpinPosition::toSpinPositionFromCode(std::string positionString, Sp
         else
         {
             std::cerr << "Invalid Syntax: position segment has invalid syntax (see examples)" << std::endl;
-            throw;
+            exit(1);
         }
     }
     bool closedPar = false;
@@ -438,7 +432,7 @@ SpinPosition SpinPosition::toSpinPositionFromCode(std::string positionString, Sp
         else
         {
             std::cerr << "Invalid Syntax: position segment has invalid syntax (see examples)" << std::endl;
-            throw;
+            exit(1);
         }
     }
     if(openPar==closedPar) //logical NXOR for bool
@@ -446,6 +440,6 @@ SpinPosition SpinPosition::toSpinPositionFromCode(std::string positionString, Sp
     else
     {
         std::cerr << "Invalid Syntax: parentheses are not matching" << std::endl;
-        throw;
+        exit(1);
     }
 }

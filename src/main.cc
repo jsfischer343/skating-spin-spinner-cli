@@ -26,20 +26,19 @@
 
 void validateInput(ap::argmap& argmap)
 {
-    if(argmap["--input"] != "" && argmap.activeArgs()>2)
-    {
-        std::cerr << "Input argument can't be used alongside any other arguments." << std::endl;
-        exit(1);
-    }
-
-    //adult rules: user can specific only one of the below
-    if(std::stoi(argmap["--adult-junior-senior"])+
+    size_t numberOfAdultArguments = std::stoi(argmap["--adult-junior-senior"])+
         std::stoi(argmap["--adult-intermediate-novice"])+
         std::stoi(argmap["--adult-gold"])+
         std::stoi(argmap["--adult-silver"])+
-        std::stoi(argmap["--adult-bronze"]) > 1)
+        std::stoi(argmap["--adult-bronze"]);
+    if(numberOfAdultArguments > 1)
     {
         std::cout << "Can only use one set of adult rules. Use -h flag for more information.\n";
+        exit(1);
+    }
+    if(argmap["--input"] != "" && argmap.activeArgCount()>(2+numberOfAdultArguments))
+    {
+        std::cerr << "Input argument can only be used alongside ruleset modifiying arguments." << std::endl;
         exit(1);
     }
     //spin type
@@ -159,12 +158,11 @@ int main(int argc, char* argv[]) {
     {
         SpinChecker spinChecker = SpinChecker();
         Spin spinToCheck = Spin::toSpinFromCode(argmap["--input"]);
-        AdultRuleFlags adultRuleFlags = AdultRuleFlags();
-        spinChecker.checkSpin(spinToCheck, adultRuleFlags);
+        spinChecker.checkSpin(spinToCheck, setupAdultRuleFlags(argmap));
         std::cout << "Verified Level: " << spinChecker.returnInfo->verifiedLevel << "\n";
         for(const auto& it : spinChecker.returnInfo->reasons)
         {
-            std::cout << it << "\n";
+            std::cout << SpinChecker::reasonsList[it] << "\n";
         }
         std::cout << std::endl;
     }

@@ -185,7 +185,7 @@ SpinSegment SpinSegment::toSpinSegmentFromCode(std::string segmentString)
     else
     {
         std::cerr << "Invalid syntax: invalid spin segment syntax (see examples)" << std::endl;
-        throw;
+        exit(1);
     }
 
     if(segmentString.substr(index,2)=="Fw")
@@ -201,7 +201,7 @@ SpinSegment SpinSegment::toSpinSegmentFromCode(std::string segmentString)
     else
     {
         std::cerr << "Invalid syntax: first position must be prefixed with Fw for forward-spin or Bw for back-spin." << std::endl;
-        throw;
+        exit(1);
     }
     SpinSegment resultSegment = SpinSegment(direction,footness);
 

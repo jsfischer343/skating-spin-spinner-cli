@@ -167,10 +167,11 @@ void SpinChecker::checkLevels()
                     returnInfo->reasons.insert(changeDirectionTooEasy);
             }
         }
+
         //all three basic positions on second foot (adult only)
-        if(adultRuleFlags.active)
+        if(testSpin.spinSegments.at(1).features.allThreeBasicPositionsOnSecondFoot)
         {
-            if(testSpin.spinSegments.at(2).features.allThreeBasicPositionsOnSecondFoot)
+            if(adultRuleFlags.active)
             {
                 if(!(adultRuleFlags.silver||adultRuleFlags.bronze))
                 {
@@ -178,13 +179,16 @@ void SpinChecker::checkLevels()
                     incrementLevel();
                 }
             }
+            else
+                returnInfo->reasons.insert(noThreeBasicPositionsOnSecondFootFeatureForStandard);
         }
     }
+
     //adult only
-    if(adultRuleFlags.active)
+    //clean change foot spin
+    if(testSpin.features.cleanChangeFootSpin)
     {
-        //clean change foot spin
-        if(testSpin.features.cleanChangeFootSpin)
+        if(adultRuleFlags.active)
         {
             if(adultRuleFlags.bronze && testSpin.isFlying)
                 returnInfo->reasons.insert(adultBronzeNoFlyOnChangeFootAdultFeature);
@@ -193,20 +197,23 @@ void SpinChecker::checkLevels()
                 incrementLevel();
             }
         }
-        //all three basic positions anywhere
-        if(testSpin.features.allThreeBasicPositionsAnywhere)
+        else
+            returnInfo->reasons.insert(noCleanChangeFootSpinFeatureForStandard);
+    }
+    //all three basic positions anywhere
+    if(testSpin.features.allThreeBasicPositionsAnywhere)
+    {
+        if(adultRuleFlags.silver) //Also applies to adult bronze, but this is already handled due to adultBronzeCombo();
         {
-            if(adultRuleFlags.silver) //Also applies to adult bronze, but this is already handled due to adultBronzeCombo();
-            {
-                tempSpinInfo.allThreeBasicPositionsAnywhere = true;
-                incrementLevel();
-            }
-            else
-            {
-                returnInfo->reasons.insert(threeCleanOnlyGoldBelow);
-            }
+            tempSpinInfo.allThreeBasicPositionsAnywhere = true;
+            incrementLevel();
+        }
+        else
+        {
+            returnInfo->reasons.insert(threeCleanOnlyGoldBelow);
         }
     }
+    //
 
 
     //Position/Segment Features & DVs:
@@ -485,16 +492,6 @@ void SpinChecker::checkSpinInOnePosition()
         return; //No need to check spin levels if spin is invalid
     }
     checkLevels();
-
-    if(adultRuleFlags.active) //adult only
-    {
-        if(testSpin.features.cleanChangeFootSpin) //awarded to second foot
-        {
-            tempSpinInfo.cleanChangeFootSpin = true;
-            tempSpinInfo.bulletsOnSecondSide++;
-            incrementLevel();
-        }
-    }
 }
 bool SpinChecker::checkSpinInOnePosition_checkPositions()
 {
