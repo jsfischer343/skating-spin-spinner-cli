@@ -316,62 +316,64 @@ std::string SpinPosition::getFeatureString(bool codeFormat) const
 SpinPosition SpinPosition::toSpinPositionFromCode(std::string positionString, SpinSegment* parentSegment)
 {
     size_t index = 0;
-    char spinType;
+    char positionType;
     switch(positionString[index])
     {
         case 'C':
-            spinType = 'c';
+            positionType = 'c';
             break;
         case 'S':
-            spinType = 's';
+            positionType = 's';
             break;
         case 'U':
-            spinType = 'u';
+            positionType = 'u';
             break;
         case 'L':
-            spinType = 'l';
+            positionType = 'l';
             break;
         default:
             std::cerr << "Invalid Syntax: invalid position type" << std::endl;
             exit(1);
     }
-    SpinPosition resultPosition = SpinPosition(parentSegment, spinType);
+    SpinPosition resultPosition = SpinPosition(parentSegment, positionType);
     index++;
+    //variations (optional)
     while(index<positionString.size())
     {
         if(positionString.substr(index,2)=="Up")
         {
             resultPosition.variations.push_back('u');
-            index=index+2;
+            index+=2;
         }
         else if(positionString.substr(index,2)=="Si")
         {
             resultPosition.variations.push_back('s');
-            index=index+2;
+            index+=2;
         }
         else if(positionString.substr(index,2)=="St")
         {
             resultPosition.variations.push_back('t');
-            index=index+2;
+            index+=2;
         }
         else if(positionString.substr(index,2)=="Fr")
         {
             resultPosition.variations.push_back('f');
-            index=index+2;
+            index+=2;
         }
         else if(positionString.substr(index,2)=="Be")
         {
             resultPosition.variations.push_back('b');
-            index=index+2;
+            index+=2;
         }
         else if(positionString.substr(index,2)=="Bi")
         {
             resultPosition.variations.push_back('m');
-            index=index+2;
+            index+=2;
         }
         else
             break;
     }
+    //features (optional)
     bool openPar = false;
     if(index<positionString.size())
     {
@@ -392,42 +394,42 @@ SpinPosition SpinPosition::toSpinPositionFromCode(std::string positionString, Sp
         if(positionString.substr(index,2)=="Bl")
         {
             resultPosition.features.push_back('b');
-            index=index+2;
+            index+=2;
         }
         else if(positionString.substr(index,2)=="Co")
         {
             resultPosition.features.push_back('c');
-            index=index+2;
+            index+=2;
         }
         else if(positionString.substr(index,2)=="Ju")
         {
             resultPosition.features.push_back('j');
-            index=index+2;
+            index+=2;
         }
         else if(positionString.substr(index,1)=="8")
         {
             resultPosition.features.push_back('8');
-            index=index+1;
+            index+=1;
         }
         else if(positionString.substr(index,2)=="Sp")
         {
             resultPosition.features.push_back('s');
-            index=index+2;
+            index+=2;
         }
         else if(positionString.substr(index,2)=="Wi")
         {
             resultPosition.features.push_back('w');
-            index=index+2;
+            index+=2;
         }
         else if(positionString.substr(index,1)=="5")
         {
             resultPosition.features.push_back('5');
-            index=index+1;
+            index+=1;
         }
         else if(positionString.substr(index,1)==")")
         {
             closedPar = true;
-            index=index+1;
+            index+=1;
         }
         else
         {
@@ -435,7 +437,7 @@ SpinPosition SpinPosition::toSpinPositionFromCode(std::string positionString, Sp
             exit(1);
         }
     }
-    if(openPar==closedPar) //logical NXOR for bool
+    if(openPar==closedPar) //if parenthesis are matching
         return resultPosition;
     else
     {

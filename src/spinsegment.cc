@@ -169,34 +169,30 @@ std::string SpinSegment::prettyPrint() const
 }
 SpinSegment SpinSegment::toSpinSegmentFromCode(std::string segmentString)
 {
-    int index = 0;
+    size_t index = 0;
     bool direction;
     char footness;
     if(segmentString.substr(index,3)=="cc[")
     {
         direction = false;
-        index=index+3;
+        index+=3;
     }
     else if(segmentString.substr(index,2)=="c[")
     {
         direction = true;
-        index=index+2;
+        index+=2;
     }
-    else
-    {
-        std::cerr << "Invalid syntax: invalid spin segment syntax (see examples)" << std::endl;
-        exit(1);
-    }
+    //Note: due to the calling function needing to reliably find the beginning and the end of the segment string it is not necessary to check that the opening token and closing tokens are valid as they should always be valid.
 
     if(segmentString.substr(index,2)=="Fw")
     {
         footness = 'f';
-        index=index+2;
+        index+=2;
     }
     else if(segmentString.substr(index,2)=="Bw")
     {
         footness = 'b';
-        index=index+2;
+        index+=2;
     }
     else
     {
@@ -214,11 +210,7 @@ SpinSegment SpinSegment::toSpinSegmentFromCode(std::string segmentString)
         index=positionEnd+1;
     }
     //last position
-    if(segmentString.find("]",index)==std::string::npos)
-    {
-        std::cerr << "Invalid syntax: spin segment unclosed brace" << std::endl;
-    }
-    positionEnd = segmentString.find("]",index);
+    positionEnd = segmentString.find("]",index); //Note: due to the calling function needing to reliably find the beginning and the end of the segment string it is not necessary to check that the opening token and closing tokens are valid as they should always be valid.
     resultSegment.spinPositions.push_back(SpinPosition::toSpinPositionFromCode(segmentString.substr(index,positionEnd-index),&resultSegment));
 
     //Difficult change of position feature

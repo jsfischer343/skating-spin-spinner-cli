@@ -12,8 +12,8 @@ class Spin
     public:
         //base spin qualities
         char baseType; //camel -> 'c'; sit -> 's'; upright -> 'u'; layback -> 'l'; combo -> 'k'; 2ft -> '2'
-        bool isFlying;
-        bool isChangeFoot;
+        bool isFlying = false;
+        bool isChangeFoot = false;
         int level = 0;
         std::vector<SpinSegment> spinSegments; //maximum 2 (for change foot spins)
 

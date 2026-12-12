@@ -58,6 +58,7 @@ class SpinChecker {
             "Windmills only apply to camel position.",
             "Windmill feature already used.",
             //Adult
+            "Two foot spin only applies to adult bronze.",
             "Only feature that counts toward level in Adult Bronze combo spins is all three basic positions.",
             "Clean change foot adult feature doesn't count on flying spins for Adult Bronze.",
             "No change of direction feature on layback for Adult Bronze-Gold.",
@@ -115,6 +116,7 @@ class SpinChecker {
             windmillWrongPosition,
             windmillUsed,
             //Adult
+            twoFootOnlyOnBronze,
             adultBronzeComboWarn,
             adultBronzeNoFlyOnChangeFootAdultFeature,
             noChangeDirectionAdultGoldBronze,
@@ -183,6 +185,7 @@ class SpinChecker {
         }; //used to keep track of temporary information used to verify spin. Variables in here are likely used by multiple class functions, making it easier to store them at the class level.
         TempSpinInfo tempSpinInfo;
 
+        void basicSanityChecks();
         void checkSpinCombo();
             bool checkSpinCombo_checkPositions();
         void checkSpinInOnePosition();

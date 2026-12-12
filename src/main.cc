@@ -24,8 +24,34 @@
 #include "argparser.hh"
 #include "spinspinner.hh"
 
-void validateInput(ap::argmap& argmap)
+ap::argmap parseArguments(int argc, char* argv[])
 {
+    ap::parser p(argc, argv);
+    p.add("-i",   "--input",                    "Input a spin code to be checked against spin rules");
+    p.add("-l", "--level",                      "Spin level (numeric 0-4)");
+    p.add("-t", "--type",                       "Type of spin (any, camel, sit, upright, layback, combo (adult bronze only: 2ft))");
+    p.add("-n", "--number",                     "Number spins spun (between 1-1000)");
+    p.add("-r", "--reverse",                    "Sets default direction to clockwise instead of counter-clockwise",                             ap::mode::BOOLEAN);
+    p.add("-c", "--code",                       "Prints spin as code rather than human readable",                                               ap::mode::BOOLEAN);
+    p.add("-b", "--normalize",                  "Reduces strange and awkward transitions, variations, and features",                            ap::mode::BOOLEAN);
+    p.add("",   "--adult-junior-senior",        "Does nothing. Adult junior-senior now uses the standard ruleset (as of 2026-27 rules)",        ap::mode::BOOLEAN);
+    p.add("",   "--adult-intermediate-novice",  "Modifies the spin logic so spin are in accordance with the adult intermediate-novice rules.",  ap::mode::BOOLEAN);
+    p.add("",   "--adult-gold",                 "Modifies the spin logic so spin are in accordance with the adult gold rules.",                 ap::mode::BOOLEAN);
+    p.add("",   "--adult-silver",               "Modifies the spin logic so spin are in accordance with the adult silver rules.",               ap::mode::BOOLEAN);
+    p.add("",   "--adult-bronze",               "Modifies the spin logic so spin are in accordance with the adult bronze rules.",               ap::mode::BOOLEAN);
+
+    ap::argmap argmap = p.parse();
+
+    if (!argmap.parsed_successfully()) {
+        std::cout << "Invalid arguments. Use -h flag for more information.\n";
+        exit(1);
+    }
+    return argmap;
+}
+
+void validateInputs(ap::argmap& argmap)
+{
+    //check that input argument is exclusive with other arguments (except one ruleset (adult) argument)
     size_t numberOfAdultArguments = std::stoi(argmap["--adult-junior-senior"])+
         std::stoi(argmap["--adult-intermediate-novice"])+
         std::stoi(argmap["--adult-gold"])+
@@ -36,12 +62,13 @@ void validateInput(ap::argmap& argmap)
         std::cout << "Can only use one set of adult rules. Use -h flag for more information.\n";
         exit(1);
     }
-    if(argmap["--input"] != "" && argmap.activeArgCount()>(2+numberOfAdultArguments))
+    if(!argmap["--input"].empty() && argmap.activeArgCount()>(2+numberOfAdultArguments))
     {
         std::cerr << "Input argument can only be used alongside ruleset modifiying arguments." << std::endl;
         exit(1);
     }
-    //spin type
+
+    //check spin type
     bool spinTypeValid = false;
     std::vector<std::string> validSpinTypes;
     if(std::stoi(argmap["--adult-bronze"]))
@@ -62,7 +89,7 @@ void validateInput(ap::argmap& argmap)
         }
     }
 
-    //level
+    //check level argument
     bool levelValid = false;
     std::vector<std::string> validLevels;
     if(argmap["--type"] == "2ft")
@@ -114,14 +141,13 @@ void validateInput(ap::argmap& argmap)
     }
     return;
 }
-
-AdultRuleFlags setupAdultRuleFlags(ap::argmap& args)
+AdultRuleFlags setupAdultRuleFlags(ap::argmap& argmap)
 {
     AdultRuleFlags adultRuleFlags = AdultRuleFlags();
-    adultRuleFlags.intermediate_novice = std::stoi(args["--adult-intermediate-novice"]);
-    adultRuleFlags.gold = std::stoi(args["--adult-gold"]);
-    adultRuleFlags.silver = std::stoi(args["--adult-silver"]);
-    adultRuleFlags.bronze = std::stoi(args["--adult-bronze"]);
+    adultRuleFlags.intermediate_novice = std::stoi(argmap["--adult-intermediate-novice"]);
+    adultRuleFlags.gold = std::stoi(argmap["--adult-gold"]);
+    adultRuleFlags.silver = std::stoi(argmap["--adult-silver"]);
+    adultRuleFlags.bronze = std::stoi(argmap["--adult-bronze"]);
     if(adultRuleFlags.intermediate_novice+
         adultRuleFlags.gold+
         adultRuleFlags.silver+
@@ -129,73 +155,64 @@ AdultRuleFlags setupAdultRuleFlags(ap::argmap& args)
         adultRuleFlags.active = true;
     return adultRuleFlags;
 }
-int main(int argc, char* argv[]) {
-
-    ap::parser p(argc, argv);
-    p.add("-i",   "--input",                    "Input a spin code to be checked against spin rules",   ap::mode::OPTIONAL);
-    p.add("-l", "--level",                      "Spin level (numeric 0-4)");
-    p.add("-t", "--type",                       "Type of spin (any, camel, sit, upright, layback, combo (adult bronze only: 2ft))");
-    p.add("-n", "--number",                     "Number spins spun (between 1-1000)");
-    p.add("-r", "--reverse",                    "Sets default direction to clockwise instead of counter-clockwise",                             ap::mode::BOOLEAN);
-    p.add("-c", "--code",                       "Prints spin as code rather than human readable",                                               ap::mode::BOOLEAN);
-    p.add("-b", "--normalize",                  "Reduces strange and awkward transitions, variations, and features",                            ap::mode::BOOLEAN);
-    p.add("",   "--adult-junior-senior",        "Does nothing. Adult junior-senior now uses the standard ruleset (as of 2026-27 rules)",        ap::mode::BOOLEAN);
-    p.add("",   "--adult-intermediate-novice",  "Modifies the spin logic so spin are in accordance with the adult intermediate-novice rules.",  ap::mode::BOOLEAN);
-    p.add("",   "--adult-gold",                 "Modifies the spin logic so spin are in accordance with the adult gold rules.",                 ap::mode::BOOLEAN);
-    p.add("",   "--adult-silver",               "Modifies the spin logic so spin are in accordance with the adult silver rules.",               ap::mode::BOOLEAN);
-    p.add("",   "--adult-bronze",               "Modifies the spin logic so spin are in accordance with the adult bronze rules.",               ap::mode::BOOLEAN);
-
-    ap::argmap argmap = p.parse();
-
-    if (!argmap.parsed_successfully()) {
-        std::cout << "Invalid arguments. Use -h flag for more information.\n";
-        return 1;
-    }
-
-    validateInput(argmap);
-
-    if(argmap["--input"] != "")
-    {
-        SpinChecker spinChecker = SpinChecker();
-        Spin spinToCheck = Spin::toSpinFromCode(argmap["--input"]);
-        spinChecker.checkSpin(spinToCheck, setupAdultRuleFlags(argmap));
+void runSpinChecker(ap::argmap& argmap)
+{
+    SpinChecker spinChecker = SpinChecker();
+    Spin spinToCheck = Spin::toSpinFromCode(argmap["--input"]);
+    spinChecker.checkSpin(spinToCheck, setupAdultRuleFlags(argmap));
+    if(spinChecker.returnInfo->noValue)
+        std::cout << "No Value" << "\n";
+    else
         std::cout << "Verified Level: " << spinChecker.returnInfo->verifiedLevel << "\n";
-        for(const auto& it : spinChecker.returnInfo->reasons)
-        {
-            std::cout << SpinChecker::reasonsList[it] << "\n";
-        }
-        std::cout << std::endl;
-    }
-    else //SpinSpinner
+    for(const auto& it : spinChecker.returnInfo->reasons)
     {
-        SpinSpinner spinSpinnerObj = SpinSpinner(std::stoi(argmap["--reverse"]),std::stoi(argmap["--normalize"]),setupAdultRuleFlags(argmap));
-        int spinLevel = std::stoi(argmap["--level"]); //if empty it will be set to 0 by validateInput()
-        std::string spinType = argmap["--type"];
-        int numberOfSpins = std::stoi(argmap["--number"]);
-        for(int i=0;i<numberOfSpins;i++)
+        std::cout << SpinChecker::reasonsList[it] << "\n";
+    }
+}
+void runSpinSpinner(ap::argmap& argmap)
+{
+    SpinSpinner spinSpinnerObj = SpinSpinner(std::stoi(argmap["--reverse"]),std::stoi(argmap["--normalize"]),setupAdultRuleFlags(argmap));
+    int spinLevel = std::stoi(argmap["--level"]); //if empty it will be set to 0 by validateInput()
+    std::string spinType = argmap["--type"];
+    int numberOfSpins = std::stoi(argmap["--number"]);
+    for(int i=0;i<numberOfSpins;i++)
+    {
+        if(spinType=="any")
         {
-            if(spinType=="any")
-            {
-                spinSpinnerObj.spin(spinLevel);
-            }
-            else if(spinType=="combo")
-            {
-                spinSpinnerObj.spin('k', spinLevel);
-            }
-            else
-            {
-                spinSpinnerObj.spin(spinType.c_str()[0], spinLevel);
-            }
+            spinSpinnerObj.spin(spinLevel);
         }
-        if(std::stoi(argmap["--code"]))
+        else if(spinType=="combo")
         {
-            std::cout << spinSpinnerObj.spinHistoryToCode() << std::endl;
+            spinSpinnerObj.spin('k', spinLevel);
         }
         else
         {
-            std::cout << spinSpinnerObj.spinHistoryPrettyPrint() << std::endl;
+            spinSpinnerObj.spin(spinType.c_str()[0], spinLevel);
         }
-        spinSpinnerObj.spinHistory.clear();
+    }
+    if(std::stoi(argmap["--code"]))
+    {
+        std::cout << spinSpinnerObj.spinHistoryToCode() << std::endl;
+    }
+    else
+    {
+        std::cout << spinSpinnerObj.spinHistoryPrettyPrint() << std::endl;
+    }
+    spinSpinnerObj.spinHistory.clear();
+}
+int main(int argc, char* argv[])
+{
+    ap::argmap argmap = parseArguments(argc, argv);
+
+    validateInputs(argmap);
+
+    if(!argmap["--input"].empty())
+    {
+        runSpinChecker(argmap);
+    }
+    else
+    {
+        runSpinSpinner(argmap);
     }
 
     return 0;

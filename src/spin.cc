@@ -210,7 +210,15 @@ std::string Spin::prettyPrint() const
 Spin Spin::toSpinFromCode(std::string spinString)
 {
     Spin resultSpin = Spin();
-    int index = 0;
+    //check for 2ft spin special exception
+    if(spinString=="L0:cc[2FtUSp]"||spinString=="L0:c[2FtUSp]")
+    {
+        resultSpin.baseType = '2';
+        return resultSpin;
+    }
+
+
+    size_t index = 0;
     //level
     if(spinString[index]!='L')
     {
@@ -227,9 +235,8 @@ Spin Spin::toSpinFromCode(std::string spinString)
         std::cerr << "Invalid syntax: second index of code string must be a number 0-4" << std::endl;
         exit(1);
     }
-
     else
-        resultSpin.level=spinString[index] - '0';
+        resultSpin.level=spinString[index] - '0'; //ascii math
     index++;
     if(spinString[index]!=':')
     {
@@ -237,7 +244,7 @@ Spin Spin::toSpinFromCode(std::string spinString)
         exit(1);
     }
     index++;
-    //flying modifier
+    //flying modifier (optional)
     if(spinString[index]=='F')
     {
         resultSpin.isFlying = true;
@@ -245,16 +252,20 @@ Spin Spin::toSpinFromCode(std::string spinString)
     }
 
     //first segment
-    int segmentEnd;
+    size_t segmentEnd;
     if(spinString.substr(index,3)=="cc[")
     {
         segmentEnd = spinString.find("]",index+3);
+        if(segmentEnd==std::string::npos)
+            std::cerr << "Invalid syntax: spin segment has unclosed brace" << std::endl;
         resultSpin.spinSegments.push_back(SpinSegment::toSpinSegmentFromCode(spinString.substr(index,segmentEnd-index+1)));
         index=segmentEnd+1;
     }
     else if(spinString.substr(index,2)=="c[")
     {
         segmentEnd = spinString.find("]",index+2);
+        if(segmentEnd==std::string::npos)
+            std::cerr << "Invalid syntax: spin segment has unclosed brace" << std::endl;
         resultSpin.spinSegments.push_back(SpinSegment::toSpinSegmentFromCode(spinString.substr(index,segmentEnd-index+1)));
         index=segmentEnd+1;
     }
@@ -263,73 +274,92 @@ Spin Spin::toSpinFromCode(std::string spinString)
         std::cerr << "Invalid syntax: invalid spin segment syntax (see examples)" << std::endl;
         exit(1);
     }
+
+    bool hasSecondSegment = false;
     //transition
     if(spinString.substr(index,3)=="-j-")
     {
         resultSpin.features.changeFootByJump = true;
-        index=index+3;
+        index+=3;
+        hasSecondSegment = true;
     }
     else if(spinString[index]=='+')
     {
         index++;
+        hasSecondSegment = true;
     }
-    //second segment
-    if(spinString.substr(index,3)=="cc[")
+
+    if(hasSecondSegment)
     {
-        segmentEnd = spinString.find("]",index+3);
-        resultSpin.spinSegments.push_back(SpinSegment::toSpinSegmentFromCode(spinString.substr(index,segmentEnd-index+1)));
-        resultSpin.isChangeFoot = true;
-        index=segmentEnd+1;
-        if(resultSpin.spinSegments.at(0).direction!='r')
-            resultSpin.changeDirectionFlag = true;
-    }
-    else if(spinString.substr(index,2)=="c[")
-    {
-        segmentEnd = spinString.find("]",index+2);
-        resultSpin.spinSegments.push_back(SpinSegment::toSpinSegmentFromCode(spinString.substr(index,segmentEnd-index+1)));
-        resultSpin.isChangeFoot = true;
-        index=segmentEnd+1;
-        if(resultSpin.spinSegments.at(0).direction!='l')
-            resultSpin.changeDirectionFlag = true;
-    }
-    //identify spin type
-    resultSpin.baseType = identifySpinType(resultSpin);
-    //final modifiers
-    if(spinString.substr(index,2)=="DE")
-    {
-        resultSpin.features.difficultEntrance = true;
-        index=index+2;
-    }
-    if(spinString.substr(index,2)=="DX")
-    {
-        resultSpin.features.difficultExit = true;
-        index=index+2;
-    }
-    //adult specific features
-    if(spinString.substr(index,3)=="CBP")
-    {
-        if(resultSpin.baseType=='k')
+        //second segment
+        if(spinString.substr(index,3)=="cc[")
         {
-            resultSpin.features.allThreeBasicPositionsAnywhere = true;
+            segmentEnd = spinString.find("]",index+3);
+            if(segmentEnd==std::string::npos)
+                std::cerr << "Invalid syntax: spin segment has unclosed brace" << std::endl;
+            resultSpin.spinSegments.push_back(SpinSegment::toSpinSegmentFromCode(spinString.substr(index,segmentEnd-index+1)));
+            resultSpin.isChangeFoot = true;
+            index=segmentEnd+1;
+            if(resultSpin.spinSegments.at(0).direction!='r')
+                resultSpin.changeDirectionFlag = true;
         }
-        else if(resultSpin.baseType=='2')
+        else if(spinString.substr(index,2)=="c[")
         {
-            std::cerr << "Invalid logic: clean basic positions doesn't apply to 2ft spin" << std::endl;
-            exit(1);
+            segmentEnd = spinString.find("]",index+2);
+            if(segmentEnd==std::string::npos)
+                std::cerr << "Invalid syntax: spin segment has unclosed brace" << std::endl;
+            resultSpin.spinSegments.push_back(SpinSegment::toSpinSegmentFromCode(spinString.substr(index,segmentEnd-index+1)));
+            resultSpin.isChangeFoot = true;
+            index=segmentEnd+1;
+            if(resultSpin.spinSegments.at(0).direction!='l')
+                resultSpin.changeDirectionFlag = true;
         }
         else
         {
-            resultSpin.features.cleanChangeFootSpin = true;
-        }
-    }
-    if(spinString.substr(index,3)=="CBP2F") //all basic positions on second foot
-    {
-        if(resultSpin.spinSegments.size()!=2&&resultSpin.baseType=='k')
-        {
-            std::cerr << "Invalid logic: check that combo spin is change foot and all basic positions are present on second foot" << std::endl;
+            std::cerr << "Invalid syntax: invalid spin segment syntax (see examples)" << std::endl;
             exit(1);
         }
-        resultSpin.spinSegments.at(1).features.allThreeBasicPositionsOnSecondFoot = true;
+    }
+
+    //identify spin type
+    resultSpin.baseType = identifySpinType(resultSpin);
+
+    //final modifiers
+    while(index<spinString.size()) //using while loop so that user can place the final modifiers in any order
+    {
+        if(spinString.substr(index,2)=="DE")
+        {
+            resultSpin.features.difficultEntrance = true;
+            index+=2;
+        }
+        else if(spinString.substr(index,2)=="DX")
+        {
+            resultSpin.features.difficultExit = true;
+            index+=2;
+        }
+        //adult specific features
+        else if(spinString.substr(index,5)=="CBP2F") //all basic positions on second foot
+        {
+            resultSpin.spinSegments.at(1).features.allThreeBasicPositionsOnSecondFoot = true;
+            index+=5;
+        }
+        else if(spinString.substr(index,3)=="CBP") //mutally exclusive with CBP2F
+        {
+            if(resultSpin.baseType=='k')
+            {
+                resultSpin.features.allThreeBasicPositionsAnywhere = true;
+            }
+            else
+            {
+                resultSpin.features.cleanChangeFootSpin = true;
+            }
+            index+=3;
+        }
+        else
+        {
+            std::cerr << "Invalid syntax: unknown spin modifier" << std::endl;
+            exit(1);
+        }
     }
     return resultSpin;
 }
@@ -356,6 +386,7 @@ char Spin::identifySpinType(Spin& testSpin) //Note: unable to identify 2ft based
     {
         switch(testSpin.spinSegments.at(0).spinPositions.at(0).position)
         {
+            //2ft spin is a special case handled by different function
             case 'c':
                 return 'c';
                 break;

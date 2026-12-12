@@ -10,20 +10,49 @@ SpinChecker::~SpinChecker()
 }
 void SpinChecker::checkSpin(const Spin& s, const AdultRuleFlags& a)
 {
+    //Reset temp values
     testSpin = s;
     adultRuleFlags = a;
-    //Reset returnInfo and tempInfo
     if(returnInfo!=nullptr)
         delete returnInfo;
     returnInfo = new ReturnInfo();
-    tempSpinInfo = TempSpinInfo(); //only used privately, so stack is better?
+    tempSpinInfo = TempSpinInfo(); //only used privately, so stack is better rather than creating a pointer?
 
+    //if 2ft spin then just return, since no levels or variations are allowed
+    //Also note that there is no need to do any additional validation since toCodeFromString will check that the 2FtUSp matches exactly
+    if(testSpin.baseType=='2')
+    {
+        if(!adultRuleFlags.bronze)
+        {
+            returnInfo->reasons.insert(twoFootOnlyOnBronze);
+            returnInfo->noValue = true;
+        }
+        return;
+    }
+
+    basicSanityChecks();
     if(testSpin.baseType=='k')
         checkSpinCombo();
-    else if(testSpin.baseType=='2')
-        return;
     else
         checkSpinInOnePosition();
+}
+void SpinChecker::basicSanityChecks()
+{
+    if(testSpin.features.allThreeBasicPositionsAnywhere && testSpin.features.cleanChangeFootSpin)
+    {
+        std::cerr << "Invalid spin object: can't have allThreeBasicPositionsAnywhere and cleanChangeFootSpin on same spin" << std::endl;
+        exit(1);
+    }
+    if(testSpin.isChangeFoot)
+    {
+        if(testSpin.spinSegments.at(1).features.allThreeBasicPositionsOnSecondFoot && (testSpin.features.allThreeBasicPositionsAnywhere||testSpin.features.cleanChangeFootSpin))
+        {
+            std::cerr << "Invalid spin logic: can't have all three basic positions on second foot and clean basic positions feature(s)" << std::endl;
+            exit(1);
+        }
+    }
+
+    //2ft spin checks: not necessary because toSpinFromCode only accepts a very specific string for 2ft spins
 }
 void SpinChecker::checkSpinCombo()
 {
